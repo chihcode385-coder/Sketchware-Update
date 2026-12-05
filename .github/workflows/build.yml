@@ -37,7 +37,13 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;35.0.0" "build-tools;36.0.0"
+          echo "--- attempting stable channel install ---"
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;35.0.0" "build-tools;36.0.0" && echo "STABLE_INSTALL_OK" || {
+            echo "Stable install failed; retrying via canary channel..."
+            sdkmanager --channel=3 "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+          }
+          echo "--- available android platforms ---"
+          sdkmanager --list_installable 2>/dev/null | grep -iE "platforms;android-3[0-9]" | head -20 || true
 
       - name: Generate debug keystore (required by signingConfigs)
         run: |
