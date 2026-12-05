@@ -46,6 +46,7 @@ jobs:
 
       - name: Generate debug keystore (required by signingConfigs)
         run: |
+          rm -f testkey.keystore
           keytool -genkeypair -v \
             -keystore testkey.keystore \
             -storepass testkey \
