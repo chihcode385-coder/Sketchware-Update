@@ -1,0 +1,55 @@
+name: Build Sketchware Update
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;35.0.0"
+
+      - name: Generate debug keystore (required by signingConfigs)
+        run: |
+          keytool -genkeypair -v \
+            -keystore testkey.keystore \
+            -storepass testkey \
+            -keypass testkey \
+            -alias testkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Sketchware,OU=Dev,O=Sketchware,L=Unknown,ST=Unknown,C=US"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle (assembleDebug)
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
