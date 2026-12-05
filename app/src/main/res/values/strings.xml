@@ -959,5 +959,4 @@ ACTION_VIEW
     <string name="projects_dialog_folder_exists">A folder with this name already exists</string>
     <string name="projects_dialog_folder_invalid">Please enter a valid folder name</string>
     <string name="projects_action_create">Create</string>
-    <string name="common_word_folder">Folder</string>
 </resources>
